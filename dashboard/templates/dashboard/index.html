@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrateMonitor | Adverto</title>
+    <style>
+        /* General Reset */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background-color: #0d1117; /* Dark background for the main dashboard */
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 1. Main Header - White Background */
+        .main-header {
+            background-color: #ffffff; /* White background as requested */
+            color: #1a1a1a; /* Dark text for contrast */
+            padding: 15px 0;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .brand-sub {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #666666; /* Grayish text for "by Adverto" */
+            text-transform: none;
+            margin-left: 8px;
+        }
+
+        /* 2. System Bar - Dark Industrial */
+        .system-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #161b22;
+            padding: 12px;
+            border-bottom: 1px solid #30363d;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #00ff88; /* Cyber Green for metrics */
+        }
+
+        .system-bar span {
+            color: #ffffff;
+            margin-left: 5px;
+        }
+
+        /* 3. Middle Hero Section (The Counter) */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .total-section h1 {
+            font-size: 12rem; /* Massive centered number */
+            margin: 0;
+            line-height: 1;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #ffffff, #8b949e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .total-section p {
+            font-size: 1.2rem;
+            letter-spacing: 8px;
+            color: #8b949e;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        /* 4. Sub Stats: Loaded and Unloaded */
+        .sub-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .stat-box {
+            padding: 25px;
+            min-width: 200px;
+            border-radius: 15px;
+            background: #1c2128;
+            border: 1px solid #30363d;
+            transition: transform 0.2s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-box.loaded { border-bottom: 5px solid #00ff88; }
+        .stat-box.unloaded { border-bottom: 5px solid #ff4444; }
+
+        .stat-box span {
+            font-size: 4rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-box label {
+            color: #8b949e;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Animations for real-time updates */
+        .pulse {
+            animation: pulse-animation 0.5s ease-in-out;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); color: #00ff88; }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        CRATE_MONITOR <span class="brand-sub">by adverto</span>
+    </header>
+
+    <div class="system-bar">
+        <div>CPU TEMP: <span id="cpu-temp">42</span>°C</div>
+        <div>MEM LEFT: <span id="cpu-mem">1240</span> MB</div>
+        <div>CPU UTIL: <span id="cpu-util">18</span>%</div>
+    </div>
+
+    <div class="main-container">
+        <div class="total-section">
+            <h1 id="total-count">0</h1>
+            <p>Total Crate Count</p>
+        </div>
+
+        <div class="sub-stats">
+            <div class="stat-box loaded">
+                <span id="loaded-count">0</span>
+                <label>Loaded</label>
+            </div>
+            
+            <div class="stat-box unloaded">
+                <span id="unloaded-count">0</span>
+                <label>Unloaded</label>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Placeholders for real-time data update functions
+        // We will connect these to Django Channels/WebSockets later
+        
+        function updateCounter(type) {
+            const totalEl = document.getElementById('total-count');
+            const loadedEl = document.getElementById('loaded-count');
+            const unloadedEl = document.getElementById('unloaded-count');
+
+            let total = parseInt(totalEl.innerText);
+            let loaded = parseInt(loadedEl.innerText);
+            let unloaded = parseInt(unloadedEl.innerText);
+
+            if (type === 'loaded') {
+                loaded++;
+                loadedEl.innerText = loaded;
+                loadedEl.classList.add('pulse');
+                setTimeout(() => loadedEl.classList.remove('pulse'), 500);
+            } else {
+                unloaded++;
+                unloadedEl.innerText = unloaded;
+                unloadedEl.classList.add('pulse');
+                setTimeout(() => unloadedEl.classList.remove('pulse'), 500);
+            }
+
+            totalEl.innerText = loaded + unloaded;
+            totalEl.classList.add('pulse');
+            setTimeout(() => totalEl.classList.remove('pulse'), 500);
+        }
+
+        // Example: Simulated detection every 5 seconds for preview
+        // setInterval(() => updateCounter('loaded'), 5000);
+    </script>
+</body>
+</html>
